@@ -60,7 +60,9 @@ import { ErrorBoundary } from "react-error-boundary";
 import { Toaster } from "sonner";
 import AuthBootStrap from "./features/auth/components/AuthBootStrap";
 
-export const router = createRouter({ routeTree });
+export const router = createRouter({ routeTree,
+  trailingSlash: "never", 
+ });
 
 // Register router globally
 declare module "@tanstack/react-router" {

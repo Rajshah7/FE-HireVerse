@@ -145,3 +145,10 @@ export async function createBulkJobs(payload: UpsertJobDto[]) {
   const res = await api.post("/jobs/create-bulkjobs", payload);
   return res.data;
 }
+
+// increments job view count
+export async function incrementJobView(id: string) {
+    const res = await api.post(`/jobs/${id}/view`, null);
+    return res.data;
+  }
+  

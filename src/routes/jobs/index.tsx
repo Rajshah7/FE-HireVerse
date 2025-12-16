@@ -20,6 +20,7 @@ export const Route = createFileRoute("/jobs/")({
       sort: typeof search.sort === "string" ? search.sort : undefined,
       minSalary: typeof search.minSalary === "string" ? Number(search.minSalary) : typeof search.minSalary === "number" ? search.minSalary : undefined,
       maxSalary: typeof search.maxSalary === "string" ? Number(search.maxSalary) : typeof search.maxSalary === "number" ? search.maxSalary : undefined,
+      jobId: typeof search.jobId === "string" ? search.jobId : undefined,
     } as {
       page?: number
       limit?: number
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/jobs/")({
       sort? : string
       minSalary? : number
       maxSalary?: number
+      jobId?: string;
     }
   }
 })

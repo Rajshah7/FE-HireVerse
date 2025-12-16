@@ -1,26 +1,24 @@
-"use client"
+"use client";
 
-import { useRef, useEffect } from "react"
-import { useSearch } from "@tanstack/react-router"
-import { useInfiniteJobList } from "../hooks/useInfiniteJobList"
-import JobsFilterHeader from "../components/FilterHeader/JobsFilterHeader"
-import FilterSidebar from "../components/FilterSidebar/FilterSidebar"
-import JobListGrid from "../components/JobListGrid/JobListGrid"
-import { useJobDetailsPanel } from "../../../features/home/components/jobCardFeatured/JobDetailsPanel/useJobDetailsPanel"
-import { useAuthStore } from "../../../context/authStore"
-import { getAccessToken } from "../../../utils/tokenManager"
-// JobsPage.tsx (top)
+import { useEffect, useRef } from "react";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 
+import { useInfiniteJobList } from "../hooks/useInfiniteJobList";
+import JobsFilterHeader from "../components/FilterHeader/JobsFilterHeader";
+import FilterSidebar from "../components/FilterSidebar/FilterSidebar";
+import JobListGrid from "../components/JobListGrid/JobListGrid";
+
+import type { Job } from "../../../types/job.types";
 
 export default function JobsPage() {
-  const search = useSearch({ from: "/jobs/" })
-
-  const {  openPanel } = useJobDetailsPanel();
-
+  // IMPORTANT: use the exact route string your generated types expect.
+  // If your generator expects "/jobs/" then keep "/jobs/" here.
+  const search = useSearch({ from: "/jobs/" });
+  const navigate = useNavigate({ from: "/jobs" });
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" })
-  },[
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [
     search.query,
     search.location,
     search.jobType,
@@ -30,76 +28,69 @@ export default function JobsPage() {
     search.experienceLevel,
     search.sort,
     search.minSalary,
-    search.maxSalary
-  ])
+    search.maxSalary,
+  ]);
 
-  const {
-    data,
-    isLoading,
-    isFetchingNextPage,
-    fetchNextPage,
-    hasNextPage,
-  } = useInfiniteJobList({
-    limit: search.limit ?? 10,
-    query: search.query,
-    location: search.location,
-    jobType: search.jobType,
-    workMode: search.workMode,
-    skills: search.skills,
-    applyType: search.applyType,
-    experienceLevel: search.experienceLevel,
-    sort: search.sort,
-    minSalary: search.minSalary,
-    maxSalary: search.maxSalary,
-  })
-
+  const { data, isLoading, isFetchingNextPage, fetchNextPage, hasNextPage } =
+    useInfiniteJobList({
+      limit: search.limit ?? 10,
+      query: search.query,
+      location: search.location,
+      jobType: search.jobType,
+      workMode: search.workMode,
+      skills: search.skills,
+      applyType: search.applyType,
+      experienceLevel: search.experienceLevel,
+      sort: search.sort,
+      minSalary: search.minSalary,
+      maxSalary: search.maxSalary,
+    });
 
   const jobs =
-    data?.pages.flatMap((p: any) =>
-      Array.isArray(p?.results) ? p.results : []
-    ) ?? []
+    data?.pages.flatMap((p: any) => (Array.isArray(p?.results) ? p.results : [])) ??
+    [];
 
-  const bottomRef = useRef<HTMLDivElement>(null)
+  const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!bottomRef.current) return
+    if (!bottomRef.current) return;
 
     const observer = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
-        fetchNextPage()
+        fetchNextPage();
       }
-    })
+    });
 
-    observer.observe(bottomRef.current)
-    return () => observer.disconnect()
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
+    observer.observe(bottomRef.current);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  const user = useAuthStore();
-  const token = getAccessToken();
-console.log("user",user);
-console.log("token",token);
+  // ✅ Only update URL here. RootLayout will open the panel based on URL.
+  const handleJobSelect = (job: Job) => {
+    navigate({
+      to: "/jobs",
+      search: (prev) => ({ ...prev, jobId: job._id }),
+      replace: false,
+    });
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <JobsFilterHeader />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-9 sm:pt-11 lg:pt-13 pb-12 sm:pb-16 lg:pb-20">
-        {/* Mobile filter is now inside FilterSidebar component */}
-        
         <div className="flex flex-col md:flex-row gap-4 lg:gap-6">
-          
-          {/* LEFT SIDEBAR – Fixed width, hidden on mobile */}
           <aside className="hidden md:block w-64 lg:w-72 xl:w-80 flex-shrink-0">
             <div className="sticky top-60">
               <FilterSidebar />
             </div>
           </aside>
 
-          {/* JOB LIST – Takes remaining space */}
           <main className="flex-1 min-w-0">
             <JobListGrid
               jobs={jobs}
               isLoading={isLoading && jobs.length === 0}
-              onJobSelect={openPanel}
+              onJobSelect={handleJobSelect}
             />
 
             <div ref={bottomRef} className="h-2" />
@@ -115,5 +106,5 @@ console.log("token",token);
         </div>
       </div>
     </div>
-  )
+  );
 }
