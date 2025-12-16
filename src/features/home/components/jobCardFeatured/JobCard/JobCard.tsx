@@ -27,6 +27,8 @@ export default function JobCard({
     postedTime,
   } = useJobCard(job)
 
+  console.log("job",job);
+
   return (
     <div className="relative group  w-full !m-0 !p-0">
       {/* Aura background effect */}

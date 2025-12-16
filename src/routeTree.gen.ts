@@ -21,6 +21,7 @@ import { Route as BlogsIndexRouteImport } from './routes/blogs/index'
 import { Route as RecruiterIdRouteImport } from './routes/recruiter/$id'
 import { Route as JobsIdRouteImport } from './routes/jobs/$id'
 import { Route as CompanyIdRouteImport } from './routes/company/$id'
+import { Route as HrJobsIndexRouteImport } from './routes/hr/jobs/index'
 
 const AuthRegisterLazyRouteImport = createFileRoute('/auth/register')()
 const AuthLoginLazyRouteImport = createFileRoute('/auth/login')()
@@ -105,6 +106,11 @@ const CompanyIdRoute = CompanyIdRouteImport.update({
   path: '/company/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HrJobsIndexRoute = HrJobsIndexRouteImport.update({
+  id: '/hr/jobs/',
+  path: '/hr/jobs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/jobs': typeof JobsIndexRoute
   '/profile': typeof ProfileIndexRoute
   '/recruiter': typeof RecruiterIndexRoute
+  '/hr/jobs': typeof HrJobsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/jobs': typeof JobsIndexRoute
   '/profile': typeof ProfileIndexRoute
   '/recruiter': typeof RecruiterIndexRoute
+  '/hr/jobs': typeof HrJobsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   '/jobs/': typeof JobsIndexRoute
   '/profile/': typeof ProfileIndexRoute
   '/recruiter/': typeof RecruiterIndexRoute
+  '/hr/jobs/': typeof HrJobsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -172,6 +181,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/profile'
     | '/recruiter'
+    | '/hr/jobs'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/profile'
     | '/recruiter'
+    | '/hr/jobs'
   id:
     | '__root__'
     | '/'
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/jobs/'
     | '/profile/'
     | '/recruiter/'
+    | '/hr/jobs/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -217,6 +229,7 @@ export interface RootRouteChildren {
   JobsIndexRoute: typeof JobsIndexRoute
   ProfileIndexRoute: typeof ProfileIndexRoute
   RecruiterIndexRoute: typeof RecruiterIndexRoute
+  HrJobsIndexRoute: typeof HrJobsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -319,6 +332,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompanyIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/hr/jobs/': {
+      id: '/hr/jobs/'
+      path: '/hr/jobs'
+      fullPath: '/hr/jobs'
+      preLoaderRoute: typeof HrJobsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -351,6 +371,7 @@ const rootRouteChildren: RootRouteChildren = {
   JobsIndexRoute: JobsIndexRoute,
   ProfileIndexRoute: ProfileIndexRoute,
   RecruiterIndexRoute: RecruiterIndexRoute,
+  HrJobsIndexRoute: HrJobsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

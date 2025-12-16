@@ -1,13 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Briefcase, LogOut, User, Settings, Search, X } from "lucide-react";
+import { Briefcase, LogOut, User, Search, X } from "lucide-react";
 import { useAuthStore } from "../../context/authStore";
 import { router } from "../../main";
 import { useLogout } from "../../features/auth/hooks/useLogout";
 import { useEffect, useRef, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
-
 
 export default function Navbar() {
   // ------------------ SEARCH STATE ------------------
@@ -17,10 +16,9 @@ export default function Navbar() {
 
   const popupRef = useRef<HTMLFormElement | null>(null);
   const routerState = useRouterState();
-const currentPath = routerState.location.pathname;
+  const currentPath = routerState.location.pathname;
 
-const showSearch = currentPath.startsWith("/jobs");
-
+  const showSearch = currentPath.startsWith("/jobs");
 
   // Search Handler
   const handleSearch = (e: React.FormEvent) => {
@@ -35,6 +33,8 @@ const showSearch = currentPath.startsWith("/jobs");
   };
 
   const { user } = useAuthStore();
+  const userType = (user?.userType || "").toLowerCase();
+  const isHR = userType === "hr" || userType === "admin";
   const { mutate: logout, isPending } = useLogout();
 
   const goHome = () => router.navigate({ to: "/" });
@@ -72,10 +72,8 @@ const showSearch = currentPath.startsWith("/jobs");
         "
       >
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-
           {/* LOGO + NAV */}
           <div className="flex items-center gap-8">
-
             {/* LOGO */}
             <div
               onClick={goHome}
@@ -117,17 +115,19 @@ const showSearch = currentPath.startsWith("/jobs");
           </div>
 
           {/* SEARCH TRIGGER BUTTON */}
-        {showSearch && <button
-          onClick={() => setShowExpandedSearch(true)}
-          className="
-            flex items-center gap-2 px-4 py-2 rounded-full
-            border border-gray-300 bg-white shadow-sm
-            hover:bg-gray-100 transition-all
-          "
-        >
-          <Search className="w-5 h-5 text-gray-600" />
-          <span className="text-gray-600 text-sm">Search jobs...</span>
-        </button>}
+          {showSearch && (
+            <button
+              onClick={() => setShowExpandedSearch(true)}
+              className="
+                flex items-center gap-2 px-4 py-2 rounded-full
+                border border-gray-300 bg-white shadow-sm
+                hover:bg-gray-100 transition-all
+              "
+            >
+              <Search className="w-5 h-5 text-gray-600" />
+              <span className="text-gray-600 text-sm">Search jobs...</span>
+            </button>
+          )}
 
           {/* AUTH BUTTONS */}
           <div className="flex items-center gap-4">
@@ -153,12 +153,15 @@ const showSearch = currentPath.startsWith("/jobs");
                   <User className="w-5 h-5 inline-block mr-2" /> {user.name}
                 </button>
 
-                <button
-                  onClick={() => router.navigate({ to: "/jobs" })}
-                  className="px-5 py-2 rounded-full text-gray-700 hover:bg-gray-100"
-                >
-                  <Settings className="w-5 h-5 inline-block mr-2" /> Settings
-                </button>
+                {/* HR-only Manage Jobs button */}
+                {isHR && (
+                  <button
+                    onClick={() => router.navigate({ to: "/hr/jobs" })}
+                    className="px-5 py-2 rounded-full text-gray-700 hover:bg-gray-100"
+                  >
+                    <Briefcase className="w-5 h-5 inline-block mr-2" /> Manage Jobs
+                  </button>
+                )}
 
                 <button
                   onClick={() => logout()}

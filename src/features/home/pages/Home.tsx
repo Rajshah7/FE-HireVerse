@@ -7,8 +7,15 @@ import Section6 from "../section6/Section6";
 import Section7 from "../section7/section7";
 import Section8 from "../section8/section8";
 import Section9 from "../section9/Section9";
+import { useAuthStore } from "../../../context/authStore";
+import { getAccessToken } from "../../../utils/tokenManager";
 
 export default function Home() {
+
+  const user = useAuthStore();
+  const token = getAccessToken();
+  console.log("user",user);
+  console.log("token",token);
   return (
     <div
   className=" w-full min-h-screen text-white 

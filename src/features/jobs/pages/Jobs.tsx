@@ -7,6 +7,8 @@ import JobsFilterHeader from "../components/FilterHeader/JobsFilterHeader"
 import FilterSidebar from "../components/FilterSidebar/FilterSidebar"
 import JobListGrid from "../components/JobListGrid/JobListGrid"
 import { useJobDetailsPanel } from "../../../features/home/components/jobCardFeatured/JobDetailsPanel/useJobDetailsPanel"
+import { useAuthStore } from "../../../context/authStore"
+import { getAccessToken } from "../../../utils/tokenManager"
 // JobsPage.tsx (top)
 
 
@@ -72,6 +74,10 @@ export default function JobsPage() {
     return () => observer.disconnect()
   }, [hasNextPage, isFetchingNextPage, fetchNextPage])
 
+  const user = useAuthStore();
+  const token = getAccessToken();
+console.log("user",user);
+console.log("token",token);
   return (
     <div className="min-h-screen bg-background">
       <JobsFilterHeader />

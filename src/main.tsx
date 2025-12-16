@@ -58,6 +58,7 @@ import { ErrorBoundary } from "react-error-boundary";
 
 // Toast (Sonner)
 import { Toaster } from "sonner";
+import AuthBootStrap from "./features/auth/components/AuthBootStrap";
 
 export const router = createRouter({ routeTree });
 
@@ -78,11 +79,15 @@ const queryClient = new QueryClient({
   },
 });
 
+
+
 createRoot(document.getElementById("root")!).render(
   <ErrorBoundary fallback={<div>Something went wrong.</div>}>
     <QueryClientProvider client={queryClient}>
       <Suspense fallback={<div>Loading...</div>}>
+      <AuthBootStrap>
         <RouterProvider router={router} />
+      </AuthBootStrap>
         <Toaster richColors position="top-right" />
       </Suspense>
     </QueryClientProvider>

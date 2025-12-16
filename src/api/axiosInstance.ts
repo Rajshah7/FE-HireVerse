@@ -1,116 +1,189 @@
 // src/api/axiosInstance.ts
-import axios from "axios";
+import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { getAccessToken, setAccessToken, clearAccessToken } from "../utils/tokenManager";
 import { useAuthStore } from "../context/authStore";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
-  withCredentials: true,
+  baseURL: API_URL,
+  withCredentials: true, // required so cookies are included [web:1]
   timeout: 10000,
 });
 
+// ---- Refresh queue handling ----
 let isRefreshing = false;
-let failedRequestsQueue: Array<{
+
+type QueueItem = {
   resolve: (token: string) => void;
   reject: (error: any) => void;
-}> = [];
+};
+
+let failedRequestsQueue: QueueItem[] = [];
 
 const processQueue = (error: any = null, token: string | null = null) => {
-  failedRequestsQueue.forEach((promise) => {
-    if (error) {
-      promise.reject(error);
-    } else {
-      promise.resolve(token!);
-    }
+  console.log("[API][QUEUE] processQueue", {
+    hasError: !!error,
+    queuedCount: failedRequestsQueue.length,
+    hasToken: !!token,
   });
+
+  failedRequestsQueue.forEach(({ resolve, reject }) => {
+    if (error) reject(error);
+    else resolve(token as string);
+  });
+
   failedRequestsQueue = [];
 };
 
-// REQUEST INTERCEPTOR
+// ---- Helper: refresh token (STRICT validation + logs) ----
+async function requestNewAccessToken(): Promise<{ accessToken: string; user: any }> {
+  console.log("[API][REFRESH] request start");
+
+  const res = await axios.post(
+    `${API_URL}/user/refresh-token`,
+    {},
+    { withCredentials: true }
+  );
+
+  console.log("[API][REFRESH] response keys:", Object.keys(res?.data || {}));
+
+  // ✅ YOUR BACKEND RETURNS accessToken/user INSIDE RESULT
+  const result = res?.data?.RESULT;
+  const accessToken = result?.accessToken;
+  const user = result?.user;
+
+  console.log("[API][REFRESH] parsed", {
+    hasRESULT: !!result,
+    accessTokenType: typeof accessToken,
+    hasAccessToken: !!accessToken,
+    hasUser: !!user,
+    STATUS: res?.data?.STATUS,
+    MESSAGE: res?.data?.MESSAGE,
+    IS_TOKEN_EXPIRE: res?.data?.IS_TOKEN_EXPIRE,
+  });
+
+  // Critical: never allow undefined/null to be stored
+  if (!accessToken || !user) {
+    console.log("[API][REFRESH] invalid response payload:", res?.data);
+    throw new Error("Invalid refresh-token response (missing RESULT.accessToken/user)");
+  }
+
+  return { accessToken, user };
+}
+
+// ---- REQUEST INTERCEPTOR ----
 api.interceptors.request.use(
-  (config) => {
+  (config: InternalAxiosRequestConfig) => {
     const token = getAccessToken();
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
+
+    console.log("[API][REQ]", {
+      method: config.method,
+      url: config.url,
+      withCredentials: config.withCredentials,
+      hasTokenInMemory: !!token,
+    });
+
+    if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => {
+    console.log("[API][REQ] interceptor error", error);
+    return Promise.reject(error);
+  }
 );
 
-// RESPONSE INTERCEPTOR
+// ---- RESPONSE INTERCEPTOR ----
 api.interceptors.response.use(
   (response) => response,
-  async (error) => {
-    const originalRequest = error.config;
+  async (error: AxiosError) => {
+    const originalRequest: any = error.config;
 
-    if (error.response?.status !== 401 || originalRequest._retry) {
+    console.log("[API][ERR]", {
+      url: originalRequest?.url,
+      status: error.response?.status,
+      retry: originalRequest?._retry,
+      isRefreshing,
+    });
+
+    // Not 401 OR already retried => fail fast
+    if (error.response?.status !== 401 || originalRequest?._retry) {
       return Promise.reject(error);
     }
 
+    // If refresh already happening, queue this request
     if (isRefreshing) {
-      return new Promise((resolve, reject) => {
+      console.log("[API][401] queued request", { url: originalRequest?.url });
+
+      return new Promise<string>((resolve, reject) => {
         failedRequestsQueue.push({ resolve, reject });
-      })
-        .then((token) => {
-          originalRequest.headers.Authorization = `Bearer ${token}`;
-          return api(originalRequest);
-        })
-        .catch((err) => Promise.reject(err));
+      }).then((token) => {
+        console.log("[API][401] retry queued request", { url: originalRequest?.url });
+        originalRequest.headers.Authorization = `Bearer ${token}`;
+        return api(originalRequest);
+      });
     }
 
+    // Start refresh flow
     originalRequest._retry = true;
     isRefreshing = true;
 
+    console.log("[API][401] starting refresh flow", { url: originalRequest?.url });
+
     try {
-      const refreshRes = await axios.post(
-        `${import.meta.env.VITE_API_URL}/user/refresh-token`,
-        {},
-        { withCredentials: true }
-      );
+      const { accessToken, user } = await requestNewAccessToken();
 
-      const newToken = refreshRes.data.accessToken;
-      const user = refreshRes.data.user;
-
-      // Update token and user
-      setAccessToken(newToken);
+      // Update memory token + persisted user
+      setAccessToken(accessToken);
       useAuthStore.getState().setUser(user);
 
-      processQueue(null, newToken);
+      console.log("[API] auth updated", {
+        tokenNow: !!getAccessToken(),
+        userNow: !!useAuthStore.getState().user,
+      });
 
-      originalRequest.headers.Authorization = `Bearer ${newToken}`;
+      // Retry all queued requests
+      processQueue(null, accessToken);
+
+      // Retry the original request
+      originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+      console.log("[API][401] retry original request", { url: originalRequest?.url });
+
       return api(originalRequest);
-
     } catch (refreshError) {
+      console.log("[API][REFRESH] failed", refreshError);
+
+      // Fail queued requests
       processQueue(refreshError, null);
+
+      // Clear local auth state; let route guards redirect to login
       clearAccessToken();
       useAuthStore.getState().clearUser();
-      
-      window.location.href = "/auth/login";
-      
+
       return Promise.reject(refreshError);
     } finally {
       isRefreshing = false;
+      console.log("[API][401] refresh flow finished");
     }
   }
 );
 
-// Helper function
+// ---- Export helper for AuthBootstrap ----
 export const refreshAccessToken = async () => {
   try {
-    const response = await axios.post(
-      `${import.meta.env.VITE_API_URL}/user/refresh-token`,
-      {},
-      { withCredentials: true }
-    );
+    const { accessToken, user } = await requestNewAccessToken();
 
-    const { accessToken, user } = response.data;
-    
     setAccessToken(accessToken);
     useAuthStore.getState().setUser(user);
 
+    console.log("[API][BOOTSTRAP] refreshAccessToken success", {
+      hasAccessToken: !!accessToken,
+      hasUser: !!user,
+    });
+
     return { user, accessToken };
   } catch (error) {
+    console.log("[API][BOOTSTRAP] refreshAccessToken failed", error);
     clearAccessToken();
     useAuthStore.getState().clearUser();
     throw error;
