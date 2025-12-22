@@ -10,7 +10,6 @@ export const useLogout = () => {
     mutationFn: logoutAPI,
 
     onSuccess: () => {
-      console.log("🔥 Logout successful");
 
       // Clear all cached queries
       queryClient.clear();
@@ -19,8 +18,9 @@ export const useLogout = () => {
       navigate({ to: "/auth/login", replace: true });
     },
 
-    onError: (err) => {
-      console.error("❌ Logout failed:", err);
+    onError: (err: any) => {
+     
+      alert(err.response?.data?.MESSAGE || err.message);
 
       // Still clear query cache
       queryClient.clear();

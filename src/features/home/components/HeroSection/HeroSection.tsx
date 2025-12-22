@@ -74,17 +74,17 @@ export default function HeroSection() {
         }
       `}</style>
 
-      {/* NO BACKGROUND HERE ANYMORE */}
+      {/* HERO – REDUCED TOP PADDING */}
       <header
-        className="relative w-full overflow-hidden pt-[80px] md:pt-[90px] z-10"
+        className="relative w-full overflow-hidden pt-0 z-10"
         role="banner"
         itemScope
         itemType="https://schema.org/WPHeader"
       >
-        <div className="relative z-10 px-4 sm:px-6 lg:px-8 py-8 md:py-12 lg:py-16">
+        <div className="relative z-10 px-4 sm:px-6 lg:px-8 py-6 md:py-4 lg:py-6">
           {/* Stats Bar */}
           <nav
-            className="max-w-6xl mx-auto mb-8 lg:mb-12"
+            className="max-w-6xl mx-auto mb-6 lg:mb-8"
             aria-label="Platform statistics"
           >
             <div
@@ -121,13 +121,11 @@ export default function HeroSection() {
 
           {/* Hero Content */}
           <section
-            className="max-w-6xl mx-auto text-center mb-10 md:mb-12 lg:mb-16"
+            className="max-w-6xl mx-auto text-center mb-8 md:mb-10 lg:mb-12"
             aria-labelledby="hero-heading"
           >
             <div
-              className={`${
-                isVisible ? "animate" : "opacity-0"
-              }`}
+              className={`${isVisible ? "animate" : "opacity-0"}`}
               style={{ animationDelay: "0.2s" } as any}
             >
               <div className="inline-block mb-3 lg:mb-4">
@@ -157,21 +155,17 @@ export default function HeroSection() {
 
           {/* Search Form */}
           <section
-            className="max-w-4xl mx-auto mb-10 md:mb-12 lg:mb-20 px-4 sm:px-6 lg:px-0"
+            className="max-w-4xl mx-auto mb-8 md:mb-10 lg:mb-14 px-4 sm:px-6 lg:px-0"
             aria-label="Job search"
           >
             <form
               onSubmit={handleSearch}
-              className={`${
-                isVisible ? "animate" : "opacity-0"
-              }`}
+              className={`${isVisible ? "animate" : "opacity-0"}`}
               style={{ animationDelay: "0.4s" } as any}
             >
               <div className="w-full glass-morphism rounded-2xl shadow-2xl p-3 sm:p-4 lg:p-3 border border-white/20 bg-white/5 backdrop-blur-md">
-                
-                {/* Responsive Layout: Column on mobile, Row on Desktop */}
+                {/* Column on mobile, Row on Desktop */}
                 <div className="flex flex-col lg:flex-row gap-3 w-full">
-                  
                   {/* Query Input */}
                   <div className="w-full lg:flex-1 relative">
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 z-10" />
@@ -184,7 +178,6 @@ export default function HeroSection() {
                       onChange={(e) => setQuery(e.target.value)}
                       onFocus={() => setShowSuggest(true)}
                       autoComplete="off"
-                      // ✅ FIX: Fixed Height (h-12 mobile, h-14 desktop)
                       className="w-full pl-12 pr-4 h-12 lg:h-14 border-2 border-transparent rounded-xl text-black bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all text-base"
                     />
 
@@ -239,7 +232,6 @@ export default function HeroSection() {
                       placeholder="Location..."
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
-                      // ✅ FIX: Fixed Height
                       className="w-full pl-12 pr-4 h-12 lg:h-14 border-2 border-transparent rounded-xl text-black bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all text-base"
                       autoComplete="off"
                     />
@@ -248,18 +240,17 @@ export default function HeroSection() {
                   {/* Search Button */}
                   <Button
                     type="submit"
-                    // ✅ FIX: Match height, w-full on mobile, auto width on desktop
                     className="w-full lg:w-auto lg:min-w-[160px]
-                    h-12 lg:h-14
-                    bg-gradient-to-r from-blue-600 to-indigo-600 
-                    hover:from-blue-700 hover:to-indigo-700
-                    rounded-xl 
-                    font-semibold text-white 
-                    shadow-lg hover:shadow-xl 
-                    transform hover:scale-[1.02] active:scale-[0.98] 
-                    transition-all
-                    text-base
-                    px-6"
+                      h-12 lg:h-14
+                      bg-gradient-to-r from-blue-600 to-indigo-600 
+                      hover:from-blue-700 hover:to-indigo-700
+                      rounded-xl 
+                      font-semibold text-white 
+                      shadow-lg hover:shadow-xl 
+                      transform hover:scale-[1.02] active:scale-[0.98] 
+                      transition-all
+                      text-base
+                      px-6"
                   >
                     <Search className="inline w-5 h-5 mr-2" />
                     Search
@@ -270,7 +261,7 @@ export default function HeroSection() {
           </section>
 
           <FilterTags />
-          
+
           {/* Featured Jobs Loading/Error States */}
           {isLoading && (
             <div className="text-center text-white py-8">
@@ -291,9 +282,7 @@ export default function HeroSection() {
           >
             <header className="text-center mb-8 lg:mb-10">
               <div
-                className={`${
-                  isVisible ? "animate" : "opacity-0"
-                }`}
+                className={`${isVisible ? "animate" : "opacity-0"}`}
                 style={{ animationDelay: "0.5s" } as any}
               >
                 <h2
@@ -309,22 +298,16 @@ export default function HeroSection() {
             </header>
 
             <JobCardFeatured jobs={featuredJobs} onJobSelect={openPanel} />
-
             <JobDetailsPanel job={job} open={isOpen} onClose={closePanel} />
 
             <footer className="text-center mt-8 lg:mt-12">
               <div
-                className={`${
-                  isVisible ? "animate-fadeIn" : "opacity-0"
-                }`}
+                className={`${isVisible ? "animate-fadeIn" : "opacity-0"}`}
                 style={{ animationDelay: "1.2s" } as any}
               >
                 <Link
                   to={JOBS_PAGE_URL}
-                  search={{
-                    page: 1,
-                    limit: 10,
-                  }}
+                  search={{ page: 1, limit: 10 }}
                   className="inline-block bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white px-6 lg:px-8 py-3 lg:py-4 rounded-xl font-semibold border-2 border-white/30 hover:border-white/50 transition-all text-sm sm:text-base"
                 >
                   View All Jobs →

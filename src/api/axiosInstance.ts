@@ -22,12 +22,6 @@ type QueueItem = {
 let failedRequestsQueue: QueueItem[] = [];
 
 const processQueue = (error: any = null, token: string | null = null) => {
-  console.log("[API][QUEUE] processQueue", {
-    hasError: !!error,
-    queuedCount: failedRequestsQueue.length,
-    hasToken: !!token,
-  });
-
   failedRequestsQueue.forEach(({ resolve, reject }) => {
     if (error) reject(error);
     else resolve(token as string);
@@ -38,7 +32,6 @@ const processQueue = (error: any = null, token: string | null = null) => {
 
 // ---- Helper: refresh token (STRICT validation + logs) ----
 async function requestNewAccessToken(): Promise<{ accessToken: string; user: any }> {
-  console.log("[API][REFRESH] request start");
 
   const res = await axios.post(
     `${API_URL}/user/refresh-token`,
@@ -46,26 +39,13 @@ async function requestNewAccessToken(): Promise<{ accessToken: string; user: any
     { withCredentials: true }
   );
 
-  console.log("[API][REFRESH] response keys:", Object.keys(res?.data || {}));
-
   // ✅ YOUR BACKEND RETURNS accessToken/user INSIDE RESULT
   const result = res?.data?.RESULT;
   const accessToken = result?.accessToken;
   const user = result?.user;
 
-  console.log("[API][REFRESH] parsed", {
-    hasRESULT: !!result,
-    accessTokenType: typeof accessToken,
-    hasAccessToken: !!accessToken,
-    hasUser: !!user,
-    STATUS: res?.data?.STATUS,
-    MESSAGE: res?.data?.MESSAGE,
-    IS_TOKEN_EXPIRE: res?.data?.IS_TOKEN_EXPIRE,
-  });
-
   // Critical: never allow undefined/null to be stored
   if (!accessToken || !user) {
-    console.log("[API][REFRESH] invalid response payload:", res?.data);
     throw new Error("Invalid refresh-token response (missing RESULT.accessToken/user)");
   }
 
@@ -77,18 +57,10 @@ api.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     const token = getAccessToken();
 
-    console.log("[API][REQ]", {
-      method: config.method,
-      url: config.url,
-      withCredentials: config.withCredentials,
-      hasTokenInMemory: !!token,
-    });
-
     if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
   },
   (error) => {
-    console.log("[API][REQ] interceptor error", error);
     return Promise.reject(error);
   }
 );
@@ -99,13 +71,6 @@ api.interceptors.response.use(
   async (error: AxiosError) => {
     const originalRequest: any = error.config;
 
-    console.log("[API][ERR]", {
-      url: originalRequest?.url,
-      status: error.response?.status,
-      retry: originalRequest?._retry,
-      isRefreshing,
-    });
-
     // Not 401 OR already retried => fail fast
     if (error.response?.status !== 401 || originalRequest?._retry) {
       return Promise.reject(error);
@@ -113,12 +78,10 @@ api.interceptors.response.use(
 
     // If refresh already happening, queue this request
     if (isRefreshing) {
-      console.log("[API][401] queued request", { url: originalRequest?.url });
 
       return new Promise<string>((resolve, reject) => {
         failedRequestsQueue.push({ resolve, reject });
       }).then((token) => {
-        console.log("[API][401] retry queued request", { url: originalRequest?.url });
         originalRequest.headers.Authorization = `Bearer ${token}`;
         return api(originalRequest);
       });
@@ -128,7 +91,6 @@ api.interceptors.response.use(
     originalRequest._retry = true;
     isRefreshing = true;
 
-    console.log("[API][401] starting refresh flow", { url: originalRequest?.url });
 
     try {
       const { accessToken, user } = await requestNewAccessToken();
@@ -137,21 +99,14 @@ api.interceptors.response.use(
       setAccessToken(accessToken);
       useAuthStore.getState().setUser(user);
 
-      console.log("[API] auth updated", {
-        tokenNow: !!getAccessToken(),
-        userNow: !!useAuthStore.getState().user,
-      });
-
       // Retry all queued requests
       processQueue(null, accessToken);
 
       // Retry the original request
       originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-      console.log("[API][401] retry original request", { url: originalRequest?.url });
 
       return api(originalRequest);
     } catch (refreshError) {
-      console.log("[API][REFRESH] failed", refreshError);
 
       // Fail queued requests
       processQueue(refreshError, null);
@@ -163,7 +118,6 @@ api.interceptors.response.use(
       return Promise.reject(refreshError);
     } finally {
       isRefreshing = false;
-      console.log("[API][401] refresh flow finished");
     }
   }
 );
@@ -176,14 +130,8 @@ export const refreshAccessToken = async () => {
     setAccessToken(accessToken);
     useAuthStore.getState().setUser(user);
 
-    console.log("[API][BOOTSTRAP] refreshAccessToken success", {
-      hasAccessToken: !!accessToken,
-      hasUser: !!user,
-    });
-
     return { user, accessToken };
   } catch (error) {
-    console.log("[API][BOOTSTRAP] refreshAccessToken failed", error);
     clearAccessToken();
     useAuthStore.getState().clearUser();
     throw error;

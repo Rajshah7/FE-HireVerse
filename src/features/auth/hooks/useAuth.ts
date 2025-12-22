@@ -13,12 +13,9 @@ export const useAuth = () => {
         // Only try refresh if we have a user in storage
         // (indicates they were logged in before)
         if (user) {
-          console.log("Restoring session...");
           await refreshAccessToken();
-          console.log("Session restored");
         }
       } catch (error) {
-        console.log("Session restore failed");
         useAuthStore.getState().clearUser();
       } finally {
         setIsLoading(false);

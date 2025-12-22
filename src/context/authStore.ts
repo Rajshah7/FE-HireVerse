@@ -23,18 +23,15 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       
       login: (user, token) => {
-        console.log("✅ Login called:", { user, token });
         setAccessToken(token);
         set({ user });
       },
       
       setUser: (user) => {
-        console.log("✅ SetUser called:", user);
         set({ user });
       },
       
       clearUser: () => {
-        console.log("✅ ClearUser called");
         clearAccessToken();
         set({ user: null });
       },

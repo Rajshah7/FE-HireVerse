@@ -7,25 +7,19 @@ import Section6 from "../section6/Section6";
 import Section7 from "../section7/section7";
 import Section8 from "../section8/section8";
 import Section9 from "../section9/Section9";
-import { useAuthStore } from "../../../context/authStore";
-import { getAccessToken } from "../../../utils/tokenManager";
 
 export default function Home() {
-
-  const user = useAuthStore();
-  const token = getAccessToken();
-  console.log("user",user);
-  console.log("token",token);
   return (
     <div
-  className=" w-full min-h-screen text-white 
-    bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 -mt-30
-  "
->
-
+      className="
+        relative w-full min-h-screen text-white
+        bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900
+        pt-0
+      "
+    >
       {/* GLOBAL BACKGROUND DECORATIONS */}
       <div
-        className="absolute inset-0 pointer-events-none overflow-hidden"
+        className="pointer-events-none absolute inset-0 overflow-hidden -z-10"
         aria-hidden="true"
       >
         {/* GRID PATTERN */}
@@ -67,7 +61,7 @@ export default function Home() {
             opacity: 0.15,
             animation: "floatOrb 8s ease-in-out infinite",
             animationDelay: "2.5s",
-          } as any}
+          } as React.CSSProperties}
         />
 
         <div
@@ -81,7 +75,7 @@ export default function Home() {
             opacity: 0.15,
             animation: "floatOrb 8s ease-in-out infinite",
             animationDelay: "5s",
-          }as any} 
+          } as React.CSSProperties}
         />
       </div>
 
@@ -95,23 +89,45 @@ export default function Home() {
         }
       `}</style>
 
-      {/* SECTION 1 */}
-      
-  <HeroSection />
+      {/* CONTENT WRAPPER */}
+      <main className="relative z-10">
+        {/* SECTION 1 – HERO */}
+        <HeroSection />
 
+        {/* SECTION 2 – ROLES */}
+        <section className="mt-10 sm:mt-16">
+          <RoleSection />
+        </section>
 
-      {/* SECTION 2 */}
-    <div className="-mt-24">
-  <RoleSection />
-    </div>
+        {/* SECTION 3+ */}
+        <section className="mt-12 sm:mt-16">
+          <HowItWorksSection />
+        </section>
 
-      <HowItWorksSection />
-        <TopCompaniesSection />
-        <PopularCategories />
-        <Section6 />
-        <Section7 />
-        <Section8 />
-        <Section9 />
+        <section className="mt-12 sm:mt-16">
+          <TopCompaniesSection />
+        </section>
+
+        <section className="mt-12 sm:mt-16">
+          <PopularCategories />
+        </section>
+
+        <section className="mt-12 sm:mt-16">
+          <Section6 />
+        </section>
+
+        <section className="mt-12 sm:mt-16">
+          <Section7 />
+        </section>
+
+        <section className="mt-12 sm:mt-16">
+          <Section8 />
+        </section>
+
+        <section className="mt-12 sm:mt-16 pb-10 sm:pb-16">
+          <Section9 />
+        </section>
+      </main>
     </div>
   );
 }
