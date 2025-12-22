@@ -95,12 +95,12 @@ export default function Home() {
         <HeroSection />
 
         {/* SECTION 2 – ROLES */}
-        <section className="mt-10 sm:mt-16">
+        <section className="mt-10 sm:mt-16 ">
           <RoleSection />
         </section>
 
         {/* SECTION 3+ */}
-        <section className="mt-12 sm:mt-16">
+        <section className="mt-10 sm:mt-16">
           <HowItWorksSection />
         </section>
 

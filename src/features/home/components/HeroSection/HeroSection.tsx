@@ -1,3 +1,4 @@
+import React from "react";
 import {
   Briefcase,
   MapPin,
@@ -13,6 +14,12 @@ import {
   CommandList,
   CommandEmpty,
 } from "../../../../components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverAnchor,
+} from "../../../../components/ui/popover";
+
 import { useHeroSection } from "./useHeroSection";
 import { Input } from "../../../../components/ui/input";
 import { Button } from "../../../../components/ui/button";
@@ -41,8 +48,9 @@ export default function HeroSection() {
 
   const { data: featuredJobs, isLoading, isError } = useFeaturedJobs();
   const { job, isOpen, openPanel, closePanel } = useJobDetailsPanel();
-
   const { data: suggest } = useJobSearchSuggest(query);
+
+  const openSuggest = showSuggest && debouncedQuery.length >= 2;
 
   return (
     <>
@@ -51,93 +59,74 @@ export default function HeroSection() {
           from { opacity: 0; transform: translateY(40px); }
           to { opacity: 1; transform: translateY(0); }
         }
-
         @keyframes fadeIn {
           from { opacity: 0; }
           to { opacity: 1; }
         }
-
         .animate-slideUp {
           animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
-
         .animate-fadeIn {
           animation: fadeIn 0.6s ease-out forwards;
         }
-
-        .animate-scaleIn {
-          animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
         .text-shadow-sm {
           text-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
       `}</style>
 
-      {/* HERO – REDUCED TOP PADDING */}
       <header
         className="relative w-full overflow-hidden pt-0 z-10"
         role="banner"
         itemScope
         itemType="https://schema.org/WPHeader"
       >
-        <div className="relative z-10 px-4 sm:px-6 lg:px-8 py-6 md:py-4 lg:py-6">
-          {/* Stats Bar */}
-          <nav
-            className="max-w-6xl mx-auto mb-6 lg:mb-8"
-            aria-label="Platform statistics"
-          >
+        {/* Container */}
+        <div className="relative z-10 mx-auto max-w-7xl px-3 sm:px-4 md:px-6 lg:px-8 py-5 sm:py-6 lg:py-8">
+          {/* Stats */}
+          <nav className="mb-4 sm:mb-6 lg:mb-10" aria-label="Platform statistics">
             <div
-              className={`flex flex-wrap justify-center gap-3 sm:gap-4 lg:gap-8 text-white ${
-                isVisible ? "animate" : "opacity-0"
-              }`}
+              className={[
+                "flex flex-wrap justify-center gap-2 sm:gap-3 lg:gap-6 text-white",
+                isVisible ? "animate-slideUp" : "opacity-0",
+              ].join(" ")}
               style={{ animationDelay: "0.1s" } as any}
             >
-              {/* Stat 1 */}
-              <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-2 sm:px-4 sm:py-2 lg:px-6 lg:py-3 rounded-full border border-white/10">
-                <Briefcase className="w-3 h-3 sm:w-4 sm:h-4 lg:w-5 lg:h-5 text-blue-400" />
-                <span className="font-semibold text-xs sm:text-sm lg:text-base whitespace-nowrap">
-                  {HERO_STATS.JOBS}
-                </span>
-              </div>
-
-              {/* Stat 2 */}
-              <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-2 sm:px-4 sm:py-2 lg:px-6 lg:py-3 rounded-full border border-white/10">
-                <Users className="w-3 h-3 sm:w-4 sm:h-4 lg:w-5 lg:h-5 text-blue-400" />
-                <span className="font-semibold text-xs sm:text-sm lg:text-base whitespace-nowrap">
-                  {HERO_STATS.COMPANIES}
-                </span>
-              </div>
-
-              {/* Stat 3 */}
-              <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-2 sm:px-4 sm:py-2 lg:px-6 lg:py-3 rounded-full border border-white/10">
-                <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 lg:w-5 lg:h-5 text-blue-400" />
-                <span className="font-semibold text-xs sm:text-sm lg:text-base whitespace-nowrap">
-                  {HERO_STATS.SUCCESS}
-                </span>
-              </div>
+              <StatPill
+                icon={<Briefcase className="h-4 w-4 sm:h-5 sm:w-5 text-blue-400" />}
+                text={HERO_STATS.JOBS}
+              />
+              <StatPill
+                icon={<Users className="h-4 w-4 sm:h-5 sm:w-5 text-blue-400" />}
+                text={HERO_STATS.COMPANIES}
+              />
+              <StatPill
+                icon={<TrendingUp className="h-4 w-4 sm:h-5 sm:w-5 text-blue-400" />}
+                text={HERO_STATS.SUCCESS}
+              />
             </div>
           </nav>
 
-          {/* Hero Content */}
-          <section
-            className="max-w-6xl mx-auto text-center mb-8 md:mb-10 lg:mb-12"
-            aria-labelledby="hero-heading"
-          >
+          {/* Hero copy */}
+          <section className="text-center mb-4 sm:mb-9 lg:mb-6" aria-labelledby="hero-heading">
             <div
-              className={`${isVisible ? "animate" : "opacity-0"}`}
+              className={isVisible ? "animate-slideUp" : "opacity-0"}
               style={{ animationDelay: "0.2s" } as any}
             >
-              <div className="inline-block mb-3 lg:mb-4">
-                <span className="bg-blue-500/20 text-blue-300 px-3 lg:px-4 py-1.5 lg:py-2 rounded-full text-xs lg:text-sm font-semibold backdrop-blur-sm border border-blue-400/30">
-                  <Zap className="inline w-3 h-3 lg:w-4 lg:h-4 mr-1 lg:mr-2" />
+              <div className="inline-block mb-3 sm:mb-4">
+                <span className="inline-flex items-center gap-2 bg-blue-500/20 text-blue-200 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-semibold backdrop-blur-sm border border-blue-400/30">
+                  <Zap className="h-4 w-4" />
                   {HERO_TAGLINE}
                 </span>
               </div>
 
               <h1
                 id="hero-heading"
-                className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold leading-tight text-white mb-4 lg:mb-6 text-shadow-sm px-2"
+                className="font-bold text-white text-shadow-sm px-2
+                  text-[26px] leading-[1.12]
+                  sm:text-4xl sm:leading-[1.08]
+                  md:text-5xl md:leading-[1.08]
+                  lg:text-6xl lg:leading-[1.06]
+                  xl:text-7xl"
               >
                 Find Your Dream Job on{" "}
                 <span className="bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">
@@ -145,53 +134,69 @@ export default function HeroSection() {
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-base md:text-lg lg:text-2xl text-blue-100 max-w-3xl mx-auto leading-relaxed px-4">
-                Connecting Employers, HR Freelancers and Candidates — All in one
-                powerful platform. Discover thousands of job opportunities across
-                India.
+              <p className="mt-3 sm:mt-4 text-blue-100 mx-auto max-w-3xl px-4 sm:px-6
+                text-sm sm:text-base lg:text-lg leading-relaxed">
+                Connecting Employers, HR Freelancers and Candidates — All in one powerful platform.
+                Discover thousands of job opportunities across India.
               </p>
             </div>
           </section>
 
-          {/* Search Form */}
+          {/* Search area */}
           <section
-            className="max-w-4xl mx-auto mb-8 md:mb-10 lg:mb-14 px-4 sm:px-6 lg:px-0"
+            className="mx-auto max-w-4xl mb-4 sm:mb-6 lg:mb-10 relative z-20 pb-2"
             aria-label="Job search"
           >
             <form
               onSubmit={handleSearch}
-              className={`${isVisible ? "animate" : "opacity-0"}`}
+              className={isVisible ? "animate-slideUp" : "opacity-0"}
               style={{ animationDelay: "0.4s" } as any}
             >
-              <div className="w-full glass-morphism rounded-2xl shadow-2xl p-3 sm:p-4 lg:p-3 border border-white/20 bg-white/5 backdrop-blur-md">
-                {/* Column on mobile, Row on Desktop */}
-                <div className="flex flex-col lg:flex-row gap-3 w-full">
-                  {/* Query Input */}
-                  <div className="w-full lg:flex-1 relative">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 z-10" />
-                    <Input
-                      id="job-search-query"
-                      type="text"
-                      name="query"
-                      placeholder="Job title, skills..."
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      onFocus={() => setShowSuggest(true)}
-                      autoComplete="off"
-                      className="w-full pl-12 pr-4 h-12 lg:h-14 border-2 border-transparent rounded-xl text-black bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all text-base"
-                    />
+              <div className="rounded-2xl shadow-2xl border border-white/20 bg-white/5 backdrop-blur-md p-2.5 sm:p-4">
+                <div className="grid grid-cols-1 md:grid-cols-[1.1fr_1fr] lg:grid-cols-[1.2fr_1fr_auto] gap-2.5 sm:gap-3">
+                  {/* Query + suggestions */}
+                  <Popover open={openSuggest} onOpenChange={setShowSuggest}>
+                    <div className="relative min-w-0">
+                      <PopoverAnchor asChild>
+                        <div className="relative">
+                          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5 z-10" />
+                          <Input
+                            id="job-search-query"
+                            type="text"
+                            name="query"
+                            placeholder="Job title, skills..."
+                            value={query}
+                            onChange={(e) => {
+                              setQuery(e.target.value);
+                              setShowSuggest(true);
+                            }}
+                            onFocus={() => setShowSuggest(true)}
+                            autoComplete="off"
+                            className="w-full pl-12 pr-4 h-12 sm:h-[52px] lg:h-14
+                              border-2 border-transparent rounded-xl text-black bg-white
+                              focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all
+                              text-sm sm:text-base"
+                          />
+                        </div>
+                      </PopoverAnchor>
 
-                    {showSuggest && debouncedQuery.length >= 2 && (
-                      <div className="absolute top-[110%] left-0 right-0 z-50">
-                        <Command className="rounded-xl border shadow-lg bg-white">
-                          <CommandList>
+                      <PopoverContent
+                        align="start"
+                        side="bottom"
+                        sideOffset={10}
+                        className="p-0 w-[--radix-popover-trigger-width] rounded-xl border shadow-lg bg-white z-50"
+                        onOpenAutoFocus={(e) => e.preventDefault()}
+                      >
+                        <Command className="w-full">
+                          <CommandList className="max-h-[min(260px,40vh)] overflow-auto">
                             <CommandEmpty>No suggestions found.</CommandEmpty>
+
                             {suggest?.titles?.length > 0 && (
                               <CommandGroup heading="Job Titles">
                                 {suggest.titles.slice(0, 5).map((title: any) => (
                                   <CommandItem
                                     key={title}
-                                    onMouseDown={() => {
+                                    onSelect={() => {
                                       setQuery(title);
                                       setShowSuggest(false);
                                     }}
@@ -201,12 +206,13 @@ export default function HeroSection() {
                                 ))}
                               </CommandGroup>
                             )}
+
                             {suggest?.skills?.length > 0 && (
                               <CommandGroup heading="Skills">
                                 {suggest.skills.slice(0, 5).map((skill: any) => (
                                   <CommandItem
                                     key={skill}
-                                    onMouseDown={() => {
+                                    onSelect={() => {
                                       setQuery(skill);
                                       setShowSuggest(false);
                                     }}
@@ -218,13 +224,13 @@ export default function HeroSection() {
                             )}
                           </CommandList>
                         </Command>
-                      </div>
-                    )}
-                  </div>
+                      </PopoverContent>
+                    </div>
+                  </Popover>
 
-                  {/* Location Input */}
-                  <div className="w-full lg:flex-1 relative">
-                    <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 z-10" />
+                  {/* Location */}
+                  <div className="relative min-w-0">
+                    <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5 z-10" />
                     <Input
                       id="job-search-location"
                       type="text"
@@ -232,27 +238,25 @@ export default function HeroSection() {
                       placeholder="Location..."
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
-                      className="w-full pl-12 pr-4 h-12 lg:h-14 border-2 border-transparent rounded-xl text-black bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all text-base"
+                      className="w-full pl-12 pr-4 h-12 sm:h-[52px] lg:h-14
+                        border-2 border-transparent rounded-xl text-black bg-white
+                        focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all
+                        text-sm sm:text-base"
                       autoComplete="off"
                     />
                   </div>
 
-                  {/* Search Button */}
+                  {/* Button */}
                   <Button
                     type="submit"
-                    className="w-full lg:w-auto lg:min-w-[160px]
-                      h-12 lg:h-14
-                      bg-gradient-to-r from-blue-600 to-indigo-600 
+                    className="h-12 sm:h-[52px] lg:h-14 w-full lg:w-auto lg:min-w-[160px]
+                      bg-gradient-to-r from-blue-600 to-indigo-600
                       hover:from-blue-700 hover:to-indigo-700
-                      rounded-xl 
-                      font-semibold text-white 
-                      shadow-lg hover:shadow-xl 
-                      transform hover:scale-[1.02] active:scale-[0.98] 
-                      transition-all
-                      text-base
-                      px-6"
+                      rounded-xl font-semibold text-white
+                      shadow-lg hover:shadow-xl
+                      transition-all text-sm sm:text-base px-6"
                   >
-                    <Search className="inline w-5 h-5 mr-2" />
+                    <Search className="inline h-5 w-5 mr-2" />
                     Search
                   </Button>
                 </div>
@@ -260,9 +264,12 @@ export default function HeroSection() {
             </form>
           </section>
 
-          <FilterTags />
+          {/* Tags */}
+          <section className="mt-4 sm:mt-6 lg:mt-8">
+            <FilterTags />
+          </section>
 
-          {/* Featured Jobs Loading/Error States */}
+          {/* Featured jobs states */}
           {isLoading && (
             <div className="text-center text-white py-8">
               Loading featured jobs...
@@ -275,23 +282,22 @@ export default function HeroSection() {
             </div>
           )}
 
-          {/* Featured Jobs Section */}
-          <section
-            className="max-w-7xl mx-auto"
-            aria-labelledby="featured-jobs-heading"
-          >
-            <header className="text-center mb-8 lg:mb-10">
+          {/* Featured jobs */}
+          <section className="mx-auto max-w-7xl mt-6 sm:mt-8" aria-labelledby="featured-jobs-heading">
+            <header className="text-center mb-6 sm:mb-8 lg:mb-10">
               <div
-                className={`${isVisible ? "animate" : "opacity-0"}`}
-                style={{ animationDelay: "0.5s" } as any}
+                className={isVisible ? "animate-fadeIn" : "opacity-0"}
+                style={{ animationDelay: "0.55s" } as any}
               >
                 <h2
-                  className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-3"
+                  id="featured-jobs-heading"
+                  className="font-bold text-white mb-2 sm:mb-3
+                    text-xl sm:text-3xl lg:text-5xl"
                   style={{ textShadow: "0 0 30px rgba(34, 211, 238, 0.6)" }}
                 >
                   Featured Job Opportunities
                 </h2>
-                <p className="text-cyan-300 text-base sm:text-lg">
+                <p className="text-cyan-300 text-sm sm:text-base md:text-lg">
                   Handpicked premium jobs from India's top companies
                 </p>
               </div>
@@ -300,15 +306,18 @@ export default function HeroSection() {
             <JobCardFeatured jobs={featuredJobs} onJobSelect={openPanel} />
             <JobDetailsPanel job={job} open={isOpen} onClose={closePanel} />
 
-            <footer className="text-center mt-8 lg:mt-12">
+            <footer className="text-center mt-6 sm:mt-8 lg:mt-12">
               <div
-                className={`${isVisible ? "animate-fadeIn" : "opacity-0"}`}
+                className={isVisible ? "animate-fadeIn" : "opacity-0"}
                 style={{ animationDelay: "1.2s" } as any}
               >
                 <Link
                   to={JOBS_PAGE_URL}
                   search={{ page: 1, limit: 10 }}
-                  className="inline-block bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white px-6 lg:px-8 py-3 lg:py-4 rounded-xl font-semibold border-2 border-white/30 hover:border-white/50 transition-all text-sm sm:text-base"
+                  className="inline-block bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white
+                    px-6 lg:px-8 py-3 lg:py-4 rounded-xl font-semibold
+                    border-2 border-white/30 hover:border-white/50 transition-all
+                    text-sm sm:text-base"
                 >
                   View All Jobs →
                 </Link>
@@ -318,5 +327,18 @@ export default function HeroSection() {
         </div>
       </header>
     </>
+  );
+}
+
+function StatPill({ icon, text }: { icon: React.ReactNode; text: string }) {
+  return (
+    <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm
+      px-3 sm:px-4 lg:px-6 py-2 sm:py-2.5 lg:py-3
+      rounded-full border border-white/10">
+      {icon}
+      <span className="font-semibold whitespace-nowrap text-[11px] sm:text-sm lg:text-base">
+        {text}
+      </span>
+    </div>
   );
 }

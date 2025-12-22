@@ -192,7 +192,7 @@ export default function JobCard({
             className="flex-1 relative overflow-hidden rounded-lg bg-gradient-to-r from-primary via-primary to-indigo-600 text-primary-foreground px-4 py-2.5 text-sm font-semibold transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] shadow-md hover:shadow-lg group/btn"
             style={{ boxShadow: `0 4px 12px ${brand}40` }}
           >
-            <span className="relative z-10 flex items-center justify-center gap-2">
+            <div className="relative z-10 flex items-center justify-center gap-2">
               {job.applyType === "external" ? (
                 <>
                   {APPLY_NOW_TEXT}
@@ -201,7 +201,7 @@ export default function JobCard({
               ) : (
                 "Apply Now"
               )}
-            </span>
+            </div>
           </button>
         </CardFooter>
       </Card>

@@ -137,24 +137,24 @@ export default function Login() {
       </form>
 
       {/* Divider */}
-      <div className="relative">
+      {/* <div className="relative">
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-border"></div>
         </div>
         <div className="relative flex justify-center text-xs uppercase">
           <span className="px-3 bg-gradient-to-br from-slate-950 via-blue-950 to-black text-xs uppercase text-slate-500 tracking-wider">Or continue with</span>
         </div>
-      </div>
+      </div> */}
 
       {/* Social Login */}
-      <div  className="grid grid-cols-2 gap-4">
+      {/* <div  className="grid grid-cols-2 gap-4">
         <button className="py-2 px-4 border border-border rounded-lg hover:bg-primary transition-colors font-medium text-sm text-white">
           Google
         </button>
         <button className="py-2 px-4 border border-border rounded-lg hover:bg-primary transition-colors font-medium text-sm text-white">
           LinkedIn
         </button>
-      </div>
+      </div> */}
 
       {/* Sign Up Link */}
       <p className="text-center text-muted-foreground text-sm">

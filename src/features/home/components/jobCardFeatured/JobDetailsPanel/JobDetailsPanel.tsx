@@ -46,7 +46,8 @@ export default function JobDetailsPanel({
           {/* PANEL */}
           <motion.div
             className="
-              fixed top-0 right-0 h-full w-[50vw]
+              fixed top-0 right-0 h-full
+              w-full sm:w-[80vw] lg:w-[50vw]
               bg-white shadow-2xl z-[99]
               border-l border-gray-200
               flex flex-col
@@ -56,13 +57,12 @@ export default function JobDetailsPanel({
             animate="visible"
             exit="exit"
           >
-            {/* HEADER (non‑scrolling) */}
-            <div className="px-8 py-7 bg-gradient-to-br from-blue-50 via-white to-blue-100 border-b border-gray-200">
-              <div className="flex items-start justify-between">
-                {/* Title Section */}
-                <div className="flex-1">
+            {/* HEADER */}
+            <div className="px-6 sm:px-8 py-5 sm:py-7 bg-gradient-to-br from-blue-50 via-white to-blue-100 border-b border-gray-200">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0">
                   <motion.h2
-                    className="text-[28px] font-bold text-gray-900 leading-tight"
+                    className="text-xl sm:text-[28px] font-bold text-gray-900 leading-tight line-clamp-2"
                     initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
                   >
@@ -76,16 +76,15 @@ export default function JobDetailsPanel({
                     transition={{ delay: 0.1 }}
                   >
                     <Building2 className="w-5 h-5" />
-                    <span className="text-[15px] font-medium">
+                    <span className="text-sm sm:text-[15px] font-medium truncate">
                       {job.companyName}
                     </span>
                   </motion.div>
                 </div>
 
-                {/* CLOSE BUTTON */}
                 <motion.button
                   onClick={onClose}
-                  className="p-2 rounded-full bg-black/5 hover:bg-black/10 transition-all"
+                  className="p-2 rounded-full bg-black/5 hover:bg-black/10 transition-all shrink-0"
                   whileHover={{ scale: 1.08 }}
                   whileTap={{ scale: 0.94 }}
                 >
@@ -95,9 +94,9 @@ export default function JobDetailsPanel({
             </div>
 
             {/* SCROLLABLE CONTENT */}
-            <div className="flex-1 overflow-y-auto px-8 py-10 space-y-10">
+            <div className="flex-1 overflow-y-auto px-6 sm:px-8 py-6 sm:py-10 space-y-8 sm:space-y-10">
               {/* GRID */}
-              <section className="grid grid-cols-2 gap-4">
+              <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {[
                   {
                     icon: <MapPin className="w-5 h-5 text-blue-600" />,
@@ -153,7 +152,7 @@ export default function JobDetailsPanel({
                       </div>
                       <div>
                         <p className="text-xs text-gray-500">{item.label}</p>
-                        <p className="text-sm font-semibold text-gray-900">
+                        <p className="text-sm font-semibold text-gray-900 break-words">
                           {item.value}
                         </p>
                       </div>
@@ -168,8 +167,8 @@ export default function JobDetailsPanel({
                   Salary Range
                 </h3>
 
-                <div className="p-6 rounded-xl bg-gradient-to-br from-blue-100 to-blue-200 border border-blue-300 shadow-sm">
-                  <p className="text-2xl font-bold text-blue-900">
+                <div className="p-5 sm:p-6 rounded-xl bg-gradient-to-br from-blue-100 to-blue-200 border border-blue-300 shadow-sm">
+                  <p className="text-xl sm:text-2xl font-bold text-blue-900">
                     {salaryText}
                   </p>
                   <p className="text-sm text-blue-800 mt-1">
@@ -179,18 +178,18 @@ export default function JobDetailsPanel({
               </section>
 
               {/* DESCRIPTION */}
-              <section className="p-6 rounded-xl bg-white border border-gray-200 shadow-sm">
+              <section className="p-5 sm:p-6 rounded-xl bg-white border border-gray-200 shadow-sm">
                 <h3 className="text-lg font-semibold text-gray-900 mb-3">
                   Job Description
                 </h3>
-                <p className="text-gray-700 leading-relaxed">
+                <p className="text-gray-700 leading-relaxed whitespace-pre-line">
                   {job.description}
                 </p>
               </section>
 
               {/* RESPONSIBILITIES */}
               {job.responsibilities?.length > 0 && (
-                <section className="p-6 rounded-xl bg-blue-50 border border-blue-200">
+                <section className="p-5 sm:p-6 rounded-xl bg-blue-50 border border-blue-200">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">
                     Responsibilities
                   </h3>
@@ -199,7 +198,7 @@ export default function JobDetailsPanel({
                     {job.responsibilities.map((item, i) => (
                       <li
                         key={i}
-                        className="flex items-center gap-3 text-gray-800 text-base"
+                        className="flex items-center gap-3 text-gray-800 text-sm sm:text-base"
                       >
                         <CheckCircle className="w-4 h-4 text-blue-600 flex-shrink-0" />
                         <span>{item}</span>
@@ -211,7 +210,7 @@ export default function JobDetailsPanel({
 
               {/* REQUIREMENTS */}
               {job.requirements?.length > 0 && (
-                <section className="p-6 rounded-xl bg-indigo-50 border border-indigo-200">
+                <section className="p-5 sm:p-6 rounded-xl bg-indigo-50 border border-indigo-200">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">
                     Requirements
                   </h3>
@@ -220,7 +219,7 @@ export default function JobDetailsPanel({
                     {job.requirements.map((item, i) => (
                       <li
                         key={i}
-                        className="flex items-center gap-3 text-gray-800 text-base"
+                        className="flex items-center gap-3 text-gray-800 text-sm sm:text-base"
                       >
                         <CheckCircle className="w-4 h-4 text-indigo-600 flex-shrink-0" />
                         <span>{item}</span>
@@ -232,7 +231,7 @@ export default function JobDetailsPanel({
 
               {/* SKILLS */}
               {job.skills?.length > 0 && (
-                <section className="p-6 rounded-xl bg-white border border-gray-200 shadow-sm">
+                <section className="p-5 sm:p-6 rounded-xl bg-white border border-gray-200 shadow-sm">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">
                     Required Skills
                   </h3>
@@ -250,16 +249,16 @@ export default function JobDetailsPanel({
                 </section>
               )}
 
-              {/* APPLY BUTTON (scrolls with content) */}
-              <section className="pt-4 pb-6 bg-white border-t border-gray-200">
+              {/* APPLY BUTTON */}
+              <section className="pt-2 pb-6 bg-white border-t border-gray-200">
                 {job.applyType === "external" ? (
                   <a
                     href={job.applyUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="
-                      w-full block text-center bg-black text-white py-4
-                      rounded-xl font-semibold text-lg shadow-md
+                      w-full block text-center bg-black text-white py-3 sm:py-4
+                      rounded-xl font-semibold text-base sm:text-lg shadow-md
                       hover:bg-blue-700 transition
                     "
                   >
@@ -269,8 +268,8 @@ export default function JobDetailsPanel({
                 ) : (
                   <button
                     className="
-                      w-full bg-blue-600 text-white py-4 rounded-xl
-                      font-semibold text-lg shadow-md
+                      w-full bg-blue-600 text-white py-3 sm:py-4 rounded-xl
+                      font-semibold text-base sm:text-lg shadow-md
                       hover:bg-blue-700 transition
                     "
                   >

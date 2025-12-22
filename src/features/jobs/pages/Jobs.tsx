@@ -78,15 +78,20 @@ export default function JobsPage() {
     <div className="min-h-screen bg-background">
       <JobsFilterHeader />
 
+      {/* ✅ Mobile floating Filters button (FAB) */}
+      <div className="md:hidden">
+        <FilterSidebar />
+      </div>
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-9 sm:pt-11 lg:pt-13 pb-12 sm:pb-16 lg:pb-20">
         <div className="flex flex-col md:flex-row gap-4 lg:gap-6">
           <aside className="hidden md:block w-64 lg:w-72 xl:w-80 flex-shrink-0">
-            <div className="sticky top-60">
+            <div className="sticky top-52 -mt-4">
               <FilterSidebar />
             </div>
           </aside>
 
-          <main className="flex-1 min-w-0">
+          <main className="flex-1 min-w-0 -mt-4">
             <JobListGrid
               jobs={jobs}
               isLoading={isLoading && jobs.length === 0}

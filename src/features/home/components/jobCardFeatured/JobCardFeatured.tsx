@@ -1,12 +1,11 @@
-"use client"
+"use client";
 
-import JobCard from "./JobCard/JobCard"
-import { motion } from "framer-motion"
-import { Briefcase } from "lucide-react"
-import type { JobGridVariantsProps } from "./types"
-import useJobCardFeatured from "./useJobCardFeatured"
-import { containerVariants, itemVariants } from "./consts"
-
+import JobCard from "./JobCard/JobCard";
+import { motion } from "framer-motion";
+import { Briefcase } from "lucide-react";
+import type { JobGridVariantsProps } from "./types";
+import useJobCardFeatured from "./useJobCardFeatured";
+import { containerVariants, itemVariants } from "./consts";
 
 export default function JobCardFeatured({
   jobs,
@@ -20,8 +19,7 @@ export default function JobCardFeatured({
     emptyHeader,
     emptyMessage,
     gridCols,
-  } = useJobCardFeatured(jobs, isLoading)
-
+  } = useJobCardFeatured(jobs, isLoading);
 
   /** ============= LOADING ============= **/
   if (isLoading) {
@@ -37,7 +35,7 @@ export default function JobCardFeatured({
           />
         ))}
       </div>
-    )
+    );
   }
 
   /** ============= EMPTY ============= **/
@@ -52,7 +50,7 @@ export default function JobCardFeatured({
         </h3>
         <p className="text-muted-foreground max-w-md">{emptyMessage}</p>
       </div>
-    )
+    );
   }
 
   /** ============= GRID ============= **/
@@ -67,6 +65,8 @@ export default function JobCardFeatured({
         <motion.div
           key={job._id || job.slug}
           variants={itemVariants}
+          // ✅ reset text color so hero's white text doesn't affect buttons
+          className="text-foreground"
         >
           <JobCard
             job={job}
@@ -76,5 +76,5 @@ export default function JobCardFeatured({
         </motion.div>
       ))}
     </motion.div>
-  )
+  );
 }

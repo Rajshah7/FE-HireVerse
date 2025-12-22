@@ -1,24 +1,26 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { Briefcase, LogOut, User, Search, X, Menu } from "lucide-react";
+import { BriefcaseBusiness, LogOut, User, Search, X, Menu } from "lucide-react";
 import { useAuthStore } from "../../context/authStore";
 import { router } from "../../main";
 import { useLogout } from "../../features/auth/hooks/useLogout";
 import { useEffect, useRef, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 
-// UPDATE PATH / EXTENSION FOR YOUR REAL LOGO
-import Logo from "../../assets/Hireverse.png"; // or .png / .webp
+import Logo from "../../assets/Hireverse.png";
 
 export default function Navbar() {
-  // ---------- STATE ----------
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState("");
   const [showExpandedSearch, setShowExpandedSearch] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
 
-  const popupRef = useRef<HTMLFormElement | null>(null);
+  const desktopPopupRef = useRef<HTMLFormElement | null>(null);
+  const mobilePopupRef = useRef<HTMLFormElement | null>(null);
+
+  const mobileMenuRef = useRef<HTMLDivElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const routerState = useRouterState();
   const currentPath = routerState.location.pathname;
@@ -29,11 +31,15 @@ export default function Navbar() {
   const isHR = userType === "hr" || userType === "admin";
   const { mutate: logout, isPending } = useLogout();
 
-  // ---------- HANDLERS ----------
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     router.navigate({ to: "/jobs", search: { query, location } });
     setShowExpandedSearch(false);
+  };
+
+  const openSearch = () => {
+    setShowMobileMenu(false);
+    setShowExpandedSearch(true);
   };
 
   const goHome = () => {
@@ -43,14 +49,20 @@ export default function Navbar() {
 
   const closeMobileMenu = () => setShowMobileMenu(false);
 
-  // close search overlay when clicking outside / ESC
   useEffect(() => {
     if (!showExpandedSearch) return;
 
     const handleClickOutside = (e: MouseEvent) => {
-      if (popupRef.current && !popupRef.current.contains(e.target as Node)) {
-        setShowExpandedSearch(false);
-      }
+      const target = e.target as Node;
+
+      const insideDesktop =
+        desktopPopupRef.current && desktopPopupRef.current.contains(target);
+      const insideMobile =
+        mobilePopupRef.current && mobilePopupRef.current.contains(target);
+
+      if (insideDesktop || insideMobile) return;
+
+      setShowExpandedSearch(false);
     };
 
     const handleEsc = (e: KeyboardEvent) => {
@@ -66,70 +78,104 @@ export default function Navbar() {
     };
   }, [showExpandedSearch]);
 
+  useEffect(() => {
+    if (!showMobileMenu) return;
+
+    const handleClickOutside = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as Node;
+
+      const clickedInsideMenu =
+        mobileMenuRef.current && mobileMenuRef.current.contains(target);
+
+      const clickedMenuButton =
+        menuButtonRef.current && menuButtonRef.current.contains(target);
+
+      if (clickedInsideMenu || clickedMenuButton) return;
+
+      setShowMobileMenu(false);
+    };
+
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowMobileMenu(false);
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside, { passive: true });
+    document.addEventListener("keydown", handleEsc);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, [showMobileMenu]);
+
+  const desktopAction =
+    "inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium " +
+    "text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition";
+
+  const mobileItem =
+    "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium " +
+    "text-gray-800 hover:bg-blue-50 transition";
+
+  const mobileItemProfile = mobileItem;
+
+  const logoutDesktop =
+    "inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium " +
+    "text-red-600 hover:text-red-700 hover:bg-red-50 " +
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30 transition-colors";
+
+  const logoutMobile =
+    "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold " +
+    "text-red-600 hover:text-red-700 hover:bg-red-50 " +
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30 transition-colors";
+
   return (
     <>
-      {/* ================= NAVBAR ================= */}
       <nav className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-xl border-b border-gray-200 shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
-          {/* LOGO (only image, bigger, no blue bg) */}
-          
-<button
-  onClick={goHome}
-  className="flex items-center cursor-pointer select-none"
->
-  <motion.div
-    whileHover={{ scale: 1.02 }}
-    className="h-10 sm:h-10 w-28 sm:w-32 flex items-center justify-start overflow-hidden"
-  >
-    <img
-      src={Logo}
-      alt="HireVerse logo"
-      className="h-[300%] w-auto object-contain translate-x-[-6px]"
-    />
-  </motion.div>
-</button>
-
-
-
-
-          {/* DESKTOP CENTER SEARCH BUTTON */}
-          {showSearch && (
-            <button
-              onClick={() => setShowExpandedSearch(true)}
-              className="
-                hidden md:flex items-center gap-2
-                px-4 py-2 rounded-full border border-gray-300
-                bg-white shadow-sm hover:bg-gray-100 hover:shadow-md
-                text-sm text-gray-600 transition
-              "
+          <button onClick={goHome} className="flex items-center cursor-pointer select-none">
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              className="h-10 w-28 sm:w-32 flex items-center justify-start overflow-hidden"
             >
-              <Search className="w-4 h-4" />
-              <span>Search jobs...</span>
-            </button>
-          )}
+              <img
+                src={Logo}
+                alt="HireVerse logo"
+                className="h-[300%] w-auto object-contain translate-x-[-6px]"
+              />
+            </motion.div>
+          </button>
 
-          {/* RIGHT SIDE */}
           <div className="flex items-center gap-2">
-            {/* DESKTOP LINKS */}
-            <div className="hidden md:flex items-center gap-4 mr-2">
+            {showSearch && (
               <button
-                onClick={() => router.navigate({ to: "/jobs" })}
-                className="px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition"
+                onClick={openSearch}
+                className="
+                  hidden md:flex items-center gap-2
+                  w-[240px] lg:w-[280px]
+                  px-4 py-2 rounded-full border border-gray-300
+                  bg-white shadow-sm hover:bg-gray-50 hover:shadow-md
+                  text-sm text-gray-600 transition
+                "
               >
+                <Search className="w-4 h-4" />
+                <span className="truncate">Search jobs…</span>
+              </button>
+            )}
+
+            <div className="hidden md:flex items-center gap-4 mr-2">
+              <button onClick={() => router.navigate({ to: "/jobs" })} className={desktopAction}>
                 Find Jobs
               </button>
 
               {isHR && (
-                <button
-                  onClick={() => router.navigate({ to: "/hr/jobs" })}
-                  className="px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition"
-                >
+                <button onClick={() => router.navigate({ to: "/hr/jobs" })} className={desktopAction}>
                   Manage Jobs
                 </button>
               )}
             </div>
 
-            {/* AUTH DESKTOP */}
             {!user ? (
               <motion.button
                 whileHover={{ scale: 1.02 }}
@@ -146,26 +192,30 @@ export default function Navbar() {
               </motion.button>
             ) : (
               <div className="hidden md:flex items-center gap-2">
-                <button
-                  onClick={() => router.navigate({ to: "/profile" })}
-                  className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-gray-700 hover:bg-gray-100 transition"
-                >
+                <button onClick={() => router.navigate({ to: "/profile" })} className={desktopAction}>
                   <User className="w-4 h-4" />
                   <span className="max-w-[140px] truncate">{user.name}</span>
                 </button>
 
-                <button
-                  onClick={() => logout()}
-                  className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 transition"
-                >
+                <button onClick={() => logout()} className={logoutDesktop}>
                   <LogOut className="w-4 h-4" />
                   {isPending ? "…" : "Logout"}
                 </button>
               </div>
             )}
 
-            {/* MOBILE: PROFILE ICON + HAMBURGER */}
+            {/* MOBILE: search icon + profile + hamburger */}
             <div className="flex md:hidden items-center gap-2">
+              {showSearch && (
+                <button
+                  onClick={openSearch}
+                  className="h-10 w-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition"
+                  aria-label="Search jobs"
+                >
+                  <Search className="w-6 h-6 text-gray-800" />
+                </button>
+              )}
+
               {user ? (
                 <button
                   onClick={() => router.navigate({ to: "/profile" })}
@@ -184,6 +234,7 @@ export default function Navbar() {
               )}
 
               <button
+                ref={menuButtonRef}
                 onClick={() => setShowMobileMenu((prev) => !prev)}
                 className="h-10 w-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition"
                 aria-label="Toggle menu"
@@ -198,60 +249,73 @@ export default function Navbar() {
         <AnimatePresence initial={false}>
           {showMobileMenu && (
             <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="md:hidden border-t border-gray-200 bg-white/95 backdrop-blur-xl"
+              ref={mobileMenuRef}
+              initial={{ opacity: 0, y: -8, height: 0 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                height: "auto",
+                transition: { duration: 0.18, ease: [0.16, 1, 0.3, 1] },
+              }}
+              exit={{
+                opacity: 0,
+                y: -8,
+                height: 0,
+                transition: { duration: 0.14, ease: [0.4, 0, 1, 1] },
+              }}
+              className="md:hidden border-t border-gray-200 bg-white/95 backdrop-blur-xl overflow-hidden"
             >
               <div className="max-w-7xl mx-auto px-4 py-3 space-y-2">
-                <button
-                  onClick={() => {
-                    router.navigate({ to: "/jobs" });
-                    closeMobileMenu();
-                  }}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-800 hover:bg-blue-50"
-                >
-                  <Briefcase className="w-5 h-5 text-blue-600" />
-                  <span>Find Jobs</span>
-                </button>
+                {currentPath !== "/jobs" && (
+                  <button
+                    onClick={() => {
+                      router.navigate({ to: "/jobs" });
+                      closeMobileMenu();
+                    }}
+                    className={mobileItem}
+                  >
+                    <Search className="w-5 h-5 text-blue-600" />
+                    <span>Find Jobs</span>
+                  </button>
+                )}
 
-                {isHR && (
+                {isHR && currentPath !== "/hr/jobs" && (
                   <button
                     onClick={() => {
                       router.navigate({ to: "/hr/jobs" });
                       closeMobileMenu();
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-800 hover:bg-blue-50"
+                    className={mobileItem}
                   >
-                    <Briefcase className="w-5 h-5 text-blue-600" />
+                    <BriefcaseBusiness className="w-5 h-5 text-blue-600" />
                     <span>Manage Jobs</span>
                   </button>
                 )}
 
-                {user && (
-                  <>
-                    <button
-                      onClick={() => {
-                        router.navigate({ to: "/profile" });
-                        closeMobileMenu();
-                      }}
-                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-800 hover:bg-gray-50"
-                    >
-                      <User className="w-5 h-5" />
-                      <span>Profile</span>
-                    </button>
+                {user && currentPath !== "/profile" && (
+                  <button
+                    onClick={() => {
+                      router.navigate({ to: "/profile" });
+                      closeMobileMenu();
+                    }}
+                    className={mobileItemProfile}
+                  >
+                    <User className="w-5 h-5" />
+                    <span>Profile</span>
+                  </button>
+                )}
 
-                    <button
-                      onClick={() => {
-                        logout();
-                        closeMobileMenu();
-                      }}
-                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-red-600 bg-red-50 hover:bg-red-100"
-                    >
-                      <LogOut className="w-5 h-5" />
-                      <span>{isPending ? "Logging out…" : "Logout"}</span>
-                    </button>
-                  </>
+                {user && (
+                  <button
+                    onClick={() => {
+                      logout();
+                      closeMobileMenu();
+                    }}
+                    className={logoutMobile}
+                  >
+                    <LogOut className="w-5 h-5" />
+                    <span>{isPending ? "Logging out…" : "Logout"}</span>
+                  </button>
                 )}
               </div>
             </motion.div>
@@ -259,54 +323,109 @@ export default function Navbar() {
         </AnimatePresence>
       </nav>
 
-      {/* ============ FULLSCREEN SEARCH OVERLAY (ALL BREAKPOINTS) ============ */}
-      {showExpandedSearch && (
-        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/40 backdrop-blur-sm px-4">
-          <form
-            ref={popupRef}
-            onSubmit={handleSearch}
-            className="
-              w-full max-w-xl sm:max-w-3xl
-              bg-white border border-gray-200 rounded-2xl sm:rounded-full
-              shadow-2xl px-5 sm:px-8 py-5
-              flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-5
-            "
+      {/* SEARCH: Mobile Bottom Sheet + Desktop Center Modal */}
+      <AnimatePresence>
+        {showExpandedSearch && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { duration: 0.15 } }}
+            exit={{ opacity: 0, transition: { duration: 0.12 } }}
+            className="fixed inset-0 z-[999] bg-black/40 backdrop-blur-sm"
           >
-            <div className="flex items-center gap-3 flex-1">
-              <Search className="w-6 h-6 text-gray-600" />
-              <input
-                autoFocus
-                type="text"
-                placeholder="Job title, skills, keywords..."
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                className="flex-1 bg-transparent outline-none text-base sm:text-lg text-gray-900 placeholder-gray-500"
-              />
+            {/* DESKTOP centered container */}
+            <div className="hidden sm:flex h-full w-full items-center justify-center px-4">
+              <motion.form
+                ref={desktopPopupRef}
+                onSubmit={handleSearch}
+                initial={{ opacity: 0, scale: 0.98, y: 6 }}
+                animate={{
+                  opacity: 1,
+                  scale: 1,
+                  y: 0,
+                  transition: { duration: 0.18, ease: [0.16, 1, 0.3, 1] },
+                }}
+                exit={{
+                  opacity: 0,
+                  scale: 0.99,
+                  y: 6,
+                  transition: { duration: 0.12, ease: [0.4, 0, 1, 1] },
+                }}
+                className="
+                  w-full max-w-3xl
+                  bg-white border border-gray-200 rounded-full
+                  shadow-2xl
+                  px-6 sm:px-8 py-5
+                "
+              >
+                <div className="flex items-center gap-5">
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <Search className="w-6 h-6 text-gray-600 shrink-0" />
+                    <input
+                      autoFocus
+                      type="text"
+                      placeholder="Job title, skills, keywords..."
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      className="flex-1 min-w-0 bg-transparent border-0 outline-none text-lg text-gray-900 placeholder-gray-500"
+                    />
+                  </div>
+
+                  <div className="h-8 w-px bg-gray-200" />
+
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <input
+                      type="text"
+                      placeholder="City, State (e.g., Surat, Gujarat)"
+                      value={location}
+                      onChange={(e) => setLocation(e.target.value)}
+                      className="flex-1 min-w-0 bg-transparent border-0 outline-none text-lg text-gray-900 placeholder-gray-500"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="
+                      px-6 py-2.5 rounded-full text-base font-semibold text-white
+                      bg-gradient-to-r from-blue-600 to-indigo-600
+                      shadow-md hover:brightness-110 hover:shadow-lg transition
+                    "
+                  >
+                    Search
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowExpandedSearch(false)}
+                    className="p-2 rounded-full hover:bg-gray-100 transition"
+                    aria-label="Close search"
+                  >
+                    <X className="w-6 h-6 text-gray-700" />
+                  </button>
+                </div>
+              </motion.form>
             </div>
 
-            <div className="hidden sm:block h-8 w-px bg-gray-300" />
+            {/* MOBILE bottom sheet */}
+            <motion.form
+              ref={mobilePopupRef}
+              onSubmit={handleSearch}
+              initial={{ y: 320 }}
+              animate={{ y: 0, transition: { duration: 0.18, ease: [0.16, 1, 0.3, 1] } }}
+              exit={{ y: 320, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }}
+              className="
+                sm:hidden
+                fixed bottom-0 left-0 right-0
+                bg-white
+                rounded-t-2xl
+                border-t border-gray-200
+                px-4 pt-3 pb-5
+                shadow-2xl
+              "
+            >
+              <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-gray-200" />
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
-              <input
-                type="text"
-                placeholder="Location"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                className="w-full sm:w-52 px-3 py-2.5 rounded-xl border border-gray-300 outline-none text-base text-gray-900 placeholder-gray-500"
-              />
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="submit"
-                  className="
-                    px-6 py-2.5 rounded-full text-sm sm:text-base font-semibold text-white
-                    bg-gradient-to-r from-blue-600 to-indigo-600
-                    shadow-md hover:brightness-110 hover:shadow-lg transition
-                  "
-                >
-                  Search
-                </button>
-
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-sm font-semibold text-gray-900">Search jobs</p>
                 <button
                   type="button"
                   onClick={() => setShowExpandedSearch(false)}
@@ -316,10 +435,45 @@ export default function Navbar() {
                   <X className="w-6 h-6 text-gray-700" />
                 </button>
               </div>
-            </div>
-          </form>
-        </div>
-      )}
+
+              <div className="space-y-3">
+                <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-3 py-3">
+                  <Search className="w-5 h-5 text-gray-500 shrink-0" />
+                  <input
+                    autoFocus
+                    type="text"
+                    placeholder="Job title, skills, keywords..."
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    className="flex-1 bg-transparent border-0 outline-none text-base text-gray-900 placeholder-gray-500"
+                  />
+                </div>
+
+                <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-3 py-3">
+                  <input
+                    type="text"
+                    placeholder="City, State (e.g., Surat, Gujarat)"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    className="flex-1 bg-transparent border-0 outline-none text-base text-gray-900 placeholder-gray-500"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="
+                    w-full px-6 py-3 rounded-xl text-base font-semibold text-white
+                    bg-gradient-to-r from-blue-600 to-indigo-600
+                    shadow-md hover:brightness-110 hover:shadow-lg transition
+                  "
+                >
+                  Search
+                </button>
+              </div>
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
