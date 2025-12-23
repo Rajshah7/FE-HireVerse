@@ -128,7 +128,7 @@ export default function HeroSection() {
                   lg:text-6xl lg:leading-[1.06]
                   xl:text-7xl"
               >
-                Find Your Dream Job on{" "}
+                Find Your Dream Tech Job on{" "}
                 <span className="bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">
                   HireVerse
                 </span>
@@ -137,7 +137,7 @@ export default function HeroSection() {
               <p className="mt-3 sm:mt-4 text-blue-100 mx-auto max-w-3xl px-4 sm:px-6
                 text-sm sm:text-base lg:text-lg leading-relaxed">
                 Connecting Employers, HR Freelancers and Candidates — All in one powerful platform.
-                Discover thousands of job opportunities across India.
+                Discover thousands of job opportunities across Globe.
               </p>
             </div>
           </section>

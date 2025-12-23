@@ -1,7 +1,12 @@
 "use client";
 
 import { MapPin, Clock, ExternalLink } from "lucide-react";
-import { Card, CardContent, CardFooter, CardHeader } from "../../../../../components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "../../../../../components/ui/card";
 import { Badge } from "../../../../../components/ui/badge";
 import { useJobCard } from "./useJobCard";
 import type { Job } from "../../../../../types/job.types";
@@ -135,7 +140,9 @@ export default function JobCard({
           </p>
 
           <div className="flex items-center gap-2 px-3 py-2 -mt-1 rounded-lg bg-primary/5 border border-primary/10">
-            <span className="font-semibold text-sm text-foreground">{salaryText}</span>
+            <span className="font-semibold text-sm text-foreground">
+              {salaryText}
+            </span>
           </div>
 
           {job.skills && job.skills.length > 0 && (
@@ -170,9 +177,6 @@ export default function JobCard({
                 to: "/jobs",
                 search: (prev) => ({ ...prev, jobId: job._id }),
               });
-
-              // optional: remove this if you want URL to be the single source of truth
-              // onJobSelect?.(job);
             }}
             className="flex-1 relative overflow-hidden rounded-lg bg-gradient-to-r from-gray-900 via-gray-800 to-black text-white px-4 py-2.5 text-sm font-semibold transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] shadow-md hover:shadow-lg group/details"
           >
@@ -182,6 +186,9 @@ export default function JobCard({
           {/* Apply Button */}
           <button
             onClick={() => {
+              // ✅ use same pattern as incrementJobView, but with incrementJobCount
+              incrementJobView(job._id).catch(() => {});
+
               if (job.applyType === "external" && job.applyUrl) {
                 window.open(job.applyUrl, "_blank", "noopener,noreferrer");
                 return;

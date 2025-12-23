@@ -13,10 +13,12 @@ import {
   Timer,
   CheckCircle,
   Building2,
+  Link2,
+  Check,
 } from "lucide-react";
-
 import { panelVariants, overlayVariants } from "./consts";
 import type { JobDetailsPanelProps } from "./types";
+import { useCallback, useState, useEffect } from "react";
 
 export default function JobDetailsPanel({
   job,
@@ -25,9 +27,45 @@ export default function JobDetailsPanel({
 }: JobDetailsPanelProps) {
   if (!job) return null;
 
+  const [copied, setCopied] = useState(false);
+  const [currentUrl, setCurrentUrl] = useState("");
+
+  // Smart URL detection - works everywhere
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setCurrentUrl(window.location.href);
+    }
+  }, []);
+
   const postedDate = new Date(job.createdAt).toLocaleDateString();
   const expiryDate = new Date(job.expiryDate).toLocaleDateString();
   const salaryText = `${job.minSalary.toLocaleString()} - ${job.maxSalary.toLocaleString()} ${job.salaryCurrency.toUpperCase()}`;
+
+  const handleCopyLink = useCallback(async () => {
+    if (!currentUrl) return;
+
+    try {
+      await navigator.clipboard.writeText(currentUrl);
+    } catch (err) {
+      // Smart fallback
+      const textArea = document.createElement("textarea");
+      Object.assign(textArea, {
+        value: currentUrl,
+        style: "position: fixed; left: -9999px; top: -9999px;",
+      });
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand("copy");
+      } finally {
+        document.body.removeChild(textArea);
+      }
+    } finally {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  }, [currentUrl]);
 
   return (
     <AnimatePresence>
@@ -82,14 +120,34 @@ export default function JobDetailsPanel({
                   </motion.div>
                 </div>
 
-                <motion.button
-                  onClick={onClose}
-                  className="p-2 rounded-full bg-black/5 hover:bg-black/10 transition-all shrink-0"
-                  whileHover={{ scale: 1.08 }}
-                  whileTap={{ scale: 0.94 }}
-                >
-                  <X className="w-6 h-6 text-gray-800" />
-                </motion.button>
+                <div className="flex items-center gap-2 shrink-0">
+                  {/* COPY LINK BUTTON */}
+                  <motion.button
+                    onClick={handleCopyLink}
+                    className="p-2 rounded-full bg-blue-100 hover:bg-blue-200 border border-blue-200 text-blue-700 transition-all flex items-center gap-1 shadow-sm group hover:shadow-md"
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    title="Copy job link"
+                    aria-label="Copy job link"
+                    disabled={!currentUrl}
+                  >
+                    {copied ? (
+                      <Check className="w-4 h-4 text-green-600" />
+                    ) : (
+                      <Link2 className="w-4 h-4 group-hover:rotate-12 transition-transform duration-200" />
+                    )}
+                  </motion.button>
+
+                  <motion.button
+                    onClick={onClose}
+                    className="p-2 rounded-full bg-black/5 hover:bg-black/10 transition-all shrink-0"
+                    whileHover={{ scale: 1.08 }}
+                    whileTap={{ scale: 0.94 }}
+                    aria-label="Close panel"
+                  >
+                    <X className="w-6 h-6 text-gray-800" />
+                  </motion.button>
+                </div>
               </div>
             </div>
 
